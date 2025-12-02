@@ -1,0 +1,39 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Sun Aug 10 15:04:20 2025
+
+@author: aless
+"""
+
+#Codice WakeWord "Ciao Jarvis"
+import pvporcupine as pvp
+import struct
+import RiconoscimentoVocale as Voice
+import pyaudio
+attivazione = None
+ACCESS_KEY = "Ilu4vJY/ipA2X8UPoTlfZ0o662I+9CA2XujY6roEuYVNyKSEosHmHg=="
+porcupine = pvp.create(access_key = ACCESS_KEY, keywords_paths = ["C:/Users/aless/OneDrive/Documents/Ciao-Jarvis_it_windows_v3_0_0.ppn"])
+
+
+pa = pyaudio.PyAudio()
+stream = pa.open(rate=porcupine.sample_rate, channels=1, format=pyaudio.paInt16, input=True, frames_per_buffer=porcupine.frame_length)
+
+
+print("In ascolto.....dì Ciao Jarvis")
+WakeWord=False
+while True:
+    pcm = stream.read(porcupine.frame_length, exception_on_overflow=False)
+    pcm_int16 = struct.unpack_from("h" * porcupine.frame_length, pcm)
+    result = porcupine.process(pcm_int16)
+    if result >= 0:
+        print("Wake word rilevata! Sto ascoltando")
+        WakeWord = True
+        break
+
+stream.stop_stream()
+stream.close()
+pa.terminate()
+porcupine.delete()
+
+if WakeWord:
+    Voice.ascolta_comando(timeout=30) 
